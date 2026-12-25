@@ -1,0 +1,6 @@
+{
+  "name": "Covenant: Paths of Promise",
+  "description": "A 2.5D biblical adventure blending layered 3D environments, flat illustrated 2D characters, smooth desktop and mobile controls, immersive scripture storytelling, and procedural audio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
