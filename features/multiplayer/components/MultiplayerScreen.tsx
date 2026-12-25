@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import { AnimatePresence, motion } from 'motion/react';
 import {
@@ -15,6 +15,7 @@ import {
   Play,
   Plus,
   RotateCcw,
+  Timer,
   Trophy,
   UserPlus,
   Users,
@@ -24,11 +25,15 @@ import { CharacterAvatar } from '@/features/characters/components/CharacterAvata
 import { LanguageToggle } from '@/features/i18n/components/LanguageToggle';
 import { useI18n } from '@/features/i18n/LanguageContext';
 import { QuizPlayStage } from '@/features/ui/components/QuizPlayStage';
+import { localizeQuizQuestion } from '@/features/persistence/bibleQuizDataTl';
 import {
   addNextBotPlayer,
   createInitialMockRooms,
   createLocalRoom,
+  DEFAULT_ROOM_TIMER_SECONDS,
   makePlayerFromProfile,
+  ROOM_TIMER_OPTIONS,
+  ROOM_TOPIC_OPTIONS,
 } from '@/features/multiplayer/mockMultiplayer';
 import { getSceneForPart } from '@/features/ui/quizBackdrops';
 import { PARTS_PER_BOOK, QUESTIONS_PER_PART } from '@/features/persistence/mockDatabase';
@@ -38,6 +43,7 @@ import {
   MultiplayerRoomRow,
   PlayerProfileRow,
   QuizQuestionRow,
+  RoomTopic,
   RoomVisibility,
 } from '@/features/persistence/schema';
 
@@ -63,7 +69,7 @@ export function MultiplayerScreen({
   onPlayVictorySfx,
   onBack,
 }: MultiplayerScreenProps) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const playableBooks = useMemo(() => books.filter((b) => b.is_available), [books]);
   const [rooms, setRooms] = useState<MultiplayerRoomRow[]>(() => createInitialMockRooms());
   const [filter, setFilter] = useState<LobbyFilter>('all');
@@ -80,12 +86,15 @@ export function MultiplayerScreen({
   const [newPart, setNewPart] = useState(1);
   const [newMaxPlayers, setNewMaxPlayers] = useState(6);
   const [newVisibility, setNewVisibility] = useState<RoomVisibility>('public');
+  const [newTimer, setNewTimer] = useState(DEFAULT_ROOM_TIMER_SECONDS);
+  const [newTopic, setNewTopic] = useState<RoomTopic>('current');
 
   // Local simulated match state
   const [matchQIndex, setMatchQIndex] = useState(0);
   const [matchChoice, setMatchChoice] = useState<number | null>(null);
   const [matchStreak, setMatchStreak] = useState(0);
   const [matchLastGained, setMatchLastGained] = useState(0);
+  const [matchTimeLeft, setMatchTimeLeft] = useState<number | null>(null);
 
   const activeRoom = useMemo(
     () => rooms.find((r) => r.id === activeRoomId) ?? null,
@@ -97,13 +106,49 @@ export function MultiplayerScreen({
     return books.find((b) => b.id === activeRoom.book_id) ?? playableBooks[0] ?? null;
   }, [activeRoom, books, playableBooks]);
 
+  const hasNewTestamentQuestions = useMemo(
+    () => books.some((b) => b.testament === 'new' && b.questions.length > 0),
+    [books]
+  );
+
   const matchQuestions: QuizQuestionRow[] = useMemo(() => {
-    if (!activeBook || !activeRoom) return [];
+    if (!activeRoom) return [];
+    const byId = new Map(
+      books.flatMap((b) => b.questions).map((q) => [q.id, q] as const)
+    );
+    if (activeRoom.question_ids && activeRoom.question_ids.length > 0) {
+      const picked = activeRoom.question_ids
+        .map((id) => byId.get(id))
+        .filter((q): q is QuizQuestionRow => Boolean(q));
+      if (picked.length > 0) return picked;
+    }
+    if (!activeBook) return [];
     const start = (activeRoom.part_number - 1) * QUESTIONS_PER_PART;
     return activeBook.questions.slice(start, start + QUESTIONS_PER_PART);
-  }, [activeBook, activeRoom]);
+  }, [activeBook, activeRoom, books]);
 
-  const currentQuestion = matchQuestions[matchQIndex];
+  const roomTimerSeconds = activeRoom?.timer_seconds ?? DEFAULT_ROOM_TIMER_SECONDS;
+  const roomTopic: RoomTopic = activeRoom?.topic ?? 'current';
+  const topicLabel = (topic: RoomTopic) => {
+    switch (topic) {
+      case 'book':
+        return t('Whole Book');
+      case 'old':
+        return t('Old Testament');
+      case 'new':
+        return t('New Testament');
+      case 'shuffle':
+        return t('Shuffle All');
+      default:
+        return t('Current Part');
+    }
+  };
+
+  const baseQuestion = matchQuestions[matchQIndex];
+  const currentQuestion = useMemo(
+    () => (baseQuestion ? localizeQuizQuestion(language, baseQuestion) : undefined),
+    [baseQuestion, language]
+  );
   const currentDifficultyLabel = currentQuestion
     ? t(currentQuestion.difficulty.charAt(0).toUpperCase() + currentQuestion.difficulty.slice(1))
     : '';
@@ -172,6 +217,8 @@ export function MultiplayerScreen({
       partNumber: newPart,
       maxPlayers: newMaxPlayers,
       visibility: newVisibility,
+      timerSeconds: newTimer,
+      topic: newTopic,
     });
     setRooms((prev) => [created, ...prev]);
     setActiveRoomId(created.id);
@@ -241,6 +288,8 @@ export function MultiplayerScreen({
     setMatchChoice(null);
     setMatchStreak(0);
     setMatchLastGained(0);
+    const startTimer = activeRoom?.timer_seconds ?? DEFAULT_ROOM_TIMER_SECONDS;
+    setMatchTimeLeft(startTimer > 0 ? startTimer : null);
     setPhase('match');
   };
 
@@ -293,7 +342,64 @@ export function MultiplayerScreen({
     setMatchQIndex(nextIdx);
     setMatchChoice(null);
     setMatchLastGained(0);
+    const nextTimer = activeRoom?.timer_seconds ?? DEFAULT_ROOM_TIMER_SECONDS;
+    setMatchTimeLeft(nextTimer > 0 ? nextTimer : null);
   };
+
+  const handleMatchTimeout = () => {
+    if (!activeRoomId || !currentQuestion || matchChoice !== null) return;
+    setMatchChoice(-1);
+    setMatchLastGained(0);
+    onPlayIncorrectSfx();
+    updateRoom(activeRoomId, (r) => ({
+      ...r,
+      players: r.players.map((p, pIdx) => {
+        if (p.profile_id === profile.id) {
+          return { ...p, questions_done: matchQIndex + 1 };
+        }
+        const simCorrect = ((matchQIndex + pIdx * 3 + r.part_number) % 4) !== 0;
+        const simGain = simCorrect ? 100 + ((matchQIndex + pIdx) % 3) * 15 : 0;
+        return {
+          ...p,
+          match_score: p.match_score + simGain,
+          questions_done: matchQIndex + 1,
+        };
+      }),
+    }));
+  };
+
+  const handleMatchNextRef = useRef<() => void>(() => {});
+  const handleMatchTimeoutRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    handleMatchNextRef.current = handleMatchNext;
+    handleMatchTimeoutRef.current = handleMatchTimeout;
+  });
+
+  // Count down the question timer once per second while the question is open.
+  useEffect(() => {
+    if (phase !== 'match' || matchChoice !== null || roomTimerSeconds <= 0) return;
+    if (matchTimeLeft === null || matchTimeLeft <= 0) return;
+    const id = window.setTimeout(() => {
+      setMatchTimeLeft((prev) => (prev === null ? prev : Math.max(0, prev - 1)));
+    }, 1000);
+    return () => window.clearTimeout(id);
+  }, [phase, matchChoice, roomTimerSeconds, matchTimeLeft]);
+
+  // Reveal the answer automatically when time is up.
+  useEffect(() => {
+    if (phase !== 'match' || matchChoice !== null || roomTimerSeconds <= 0) return;
+    if (matchTimeLeft !== 0) return;
+    handleMatchTimeoutRef.current();
+  }, [phase, matchChoice, roomTimerSeconds, matchTimeLeft]);
+
+  // Move to the next question automatically after the answer is revealed.
+  useEffect(() => {
+    if (phase !== 'match' || !activeRoom || !currentQuestion || matchChoice === null) return;
+    const id = window.setTimeout(() => {
+      handleMatchNextRef.current();
+    }, 3200);
+    return () => window.clearTimeout(id);
+  }, [phase, activeRoom, currentQuestion, matchChoice]);
 
   const sortedMatchPlayers: MultiplayerPlayerRow[] = useMemo(() => {
     if (!activeRoom) return [];
@@ -303,6 +409,13 @@ export function MultiplayerScreen({
   const activeScene = activeRoom
     ? getSceneForPart(activeRoom.book_id, activeRoom.part_number)
     : getSceneForPart('book_genesis', 1);
+
+  const questionScene = currentQuestion
+    ? getSceneForPart(
+        currentQuestion.book_id,
+        currentQuestion.part_number ?? activeRoom?.part_number ?? 1
+      )
+    : activeScene;
 
   const meInRoom = activeRoom?.players.find((p) => p.profile_id === profile.id) ?? null;
 
@@ -331,7 +444,7 @@ export function MultiplayerScreen({
       </div>
 
       {/* Top Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#d4a24c]/30 bg-[#1a140f]/88 px-4 py-2.5 md:px-6">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#d4a24c]/30 bg-[#1a140f]/88 px-3 py-2 md:px-6 md:py-2.5">
         <div className="flex items-center gap-2.5">
           <button
             type="button"
@@ -397,7 +510,7 @@ export function MultiplayerScreen({
       </div>
 
       {/* Main Content */}
-      <div className="parchment-scroll flex-1 overflow-y-auto p-3 md:p-6">
+      <div className="parchment-scroll min-h-0 flex-1 overflow-y-auto p-2.5 sm:p-3 md:p-6">
         {/* PHASE 1: LOBBY BROWSER */}
         {phase === 'lobby' && (
           <div className="mx-auto flex w-full max-w-5xl flex-col gap-3.5">
@@ -568,6 +681,15 @@ export function MultiplayerScreen({
                 <p className="text-[11px] text-[#5c4324]">
                   {t('Share code {code} or add practice pilgrims to test this room locally before cloud sync is added.', { code: activeRoom.room_code })}
                 </p>
+                <div className="mt-2 flex flex-wrap gap-1.5 text-[10px] font-semibold">
+                  <span className="flex items-center gap-1 rounded border border-[#b99357]/60 bg-[#efe4cc] px-2 py-0.5 text-[#5c4324] tabular-nums">
+                    <Timer className="h-3 w-3" />
+                    {roomTimerSeconds > 0 ? `${roomTimerSeconds}s` : t('No Timer')}
+                  </span>
+                  <span className="rounded border border-[#b99357]/60 bg-[#efe4cc] px-2 py-0.5 text-[#5c4324]">
+                    {t('Topic')}: {topicLabel(roomTopic)}
+                  </span>
+                </div>
               </div>
 
               <div className="flex flex-wrap gap-2">
@@ -692,6 +814,18 @@ export function MultiplayerScreen({
                   {matchStreak}
                 </div>
               )}
+              {roomTimerSeconds > 0 && matchChoice === null && matchTimeLeft !== null && (
+                <div
+                  className={`flex items-center gap-1 rounded-md border px-2.5 py-1 font-display text-[11px] font-bold tabular-nums shadow-[0_2px_0_0_rgba(0,0,0,0.35)] ${
+                    matchTimeLeft <= 5
+                      ? 'border-[#c4543f] bg-[#3a1712]/92 text-[#ffb3a1]'
+                      : 'border-[#d4a24c]/40 bg-[#1a140f]/86 text-[#f3cd78]'
+                  }`}
+                >
+                  <Timer className="h-3.5 w-3.5" />
+                  {matchTimeLeft}s
+                </div>
+              )}
             </div>
 
             {/* Shared quiz stage — same look as the single Bible quiz */}
@@ -701,8 +835,9 @@ export function MultiplayerScreen({
               partCount={matchQuestions.length}
               metaLeft={
                 <>
-                  {t('Part')} {activeRoom.part_number}: {activeScene.title} ·{' '}
-                  {currentQuestion.scripture_ref} · {currentDifficultyLabel}
+                  {t('Part')} {currentQuestion.part_number ?? activeRoom.part_number}:{' '}
+                  {questionScene.title} · {currentQuestion.scripture_ref} ·{' '}
+                  {currentDifficultyLabel}
                 </>
               }
               metaRight={
@@ -719,12 +854,17 @@ export function MultiplayerScreen({
               explanation={
                 <>
                   <span className="font-display font-bold text-[#7a521f]">
-                    {matchChoice === currentQuestion.correct_choice_index
-                      ? t('Correct')
-                      : t('Learn')}
+                    {matchChoice === -1
+                      ? t("Time's Up")
+                      : matchChoice === currentQuestion.correct_choice_index
+                        ? t('Correct')
+                        : t('Learn')}
                     {matchLastGained > 0 ? ` (+${matchLastGained} ${t('pts')})` : ''}:{' '}
                   </span>
                   {currentQuestion.explanation}
+                  <span className="ml-1.5 text-[10px] text-[#7a684e]">
+                    · {t('Auto next')}
+                  </span>
                 </>
               }
             />
@@ -799,7 +939,7 @@ export function MultiplayerScreen({
       <AnimatePresence>
         {createOpen && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#120d09]/78 p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#120d09]/78 p-2 sm:p-4"
             role="dialog"
             aria-modal="true"
             aria-labelledby="create-room-title"
@@ -809,7 +949,7 @@ export function MultiplayerScreen({
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96 }}
               transition={{ duration: 0.18 }}
-              className="w-full max-w-md rounded-lg border-2 border-[#a87c39] bg-[#f7f0e0] p-5 text-[#241911] shadow-2xl"
+              className="parchment-scroll my-auto max-h-[94dvh] w-full max-w-md overflow-y-auto rounded-lg border-2 border-[#a87c39] bg-[#f7f0e0] p-3.5 text-[#241911] shadow-2xl sm:p-5"
             >
               <div className="flex items-center justify-between border-b border-[#b99357]/40 pb-3">
                 <h2
@@ -828,7 +968,7 @@ export function MultiplayerScreen({
                 </button>
               </div>
 
-              <div className="mt-3.5 space-y-3 text-xs">
+              <div className="mt-3 space-y-2.5 text-xs sm:mt-3.5 sm:space-y-3">
                 <div>
                   <label className="mb-1 block font-display font-semibold text-[#5c4324]">
                     {t('Room Name')}
@@ -873,6 +1013,49 @@ export function MultiplayerScreen({
                       {[1, 2, 3, 4, 5].map((p) => (
                         <option key={p} value={p}>
                           {t('Part')} {p}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="mb-1 block font-display font-semibold text-[#5c4324]">
+                      {t('Time per Question')}
+                    </label>
+                    <select
+                      value={newTimer}
+                      onChange={(e) => setNewTimer(Number(e.target.value))}
+                      className="h-9 w-full rounded-md border border-[#b99357]/70 bg-[#fffaf0] px-2.5 text-xs font-medium text-[#241911] focus:border-[#8c6125] focus:outline-none"
+                    >
+                      {ROOM_TIMER_OPTIONS.map((sec) => (
+                        <option key={sec} value={sec}>
+                          {sec === 0 ? t('No Timer') : `${sec}s`}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block font-display font-semibold text-[#5c4324]">
+                      {t('Topic')}
+                    </label>
+                    <select
+                      value={newTopic}
+                      onChange={(e) => setNewTopic(e.target.value as RoomTopic)}
+                      className="h-9 w-full rounded-md border border-[#b99357]/70 bg-[#fffaf0] px-2.5 text-xs font-medium text-[#241911] focus:border-[#8c6125] focus:outline-none"
+                    >
+                      {ROOM_TOPIC_OPTIONS.map((topic) => (
+                        <option
+                          key={topic}
+                          value={topic}
+                          disabled={topic === 'new' && !hasNewTestamentQuestions}
+                        >
+                          {topicLabel(topic)}
+                          {topic === 'new' && !hasNewTestamentQuestions
+                            ? ` (${t('Coming Soon')})`
+                            : ''}
                         </option>
                       ))}
                     </select>

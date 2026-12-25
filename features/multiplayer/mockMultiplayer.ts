@@ -3,8 +3,51 @@ import {
   MultiplayerPlayerRow,
   MultiplayerRoomRow,
   PlayerProfileRow,
+  RoomTopic,
   RoomVisibility,
 } from '@/features/persistence/schema';
+import { QUESTIONS_PER_PART, QUIZ_QUESTIONS } from '@/features/persistence/bibleQuizData';
+import { BIBLE_BOOKS } from '@/features/persistence/bibleBooksCanon';
+
+export const DEFAULT_ROOM_TIMER_SECONDS = 30;
+export const ROOM_TIMER_OPTIONS = [0, 15, 30, 45, 60];
+export const ROOM_TOPIC_OPTIONS: RoomTopic[] = ['current', 'book', 'old', 'new', 'shuffle'];
+
+function shufflePick<T>(items: T[], count: number): T[] {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy.slice(0, count);
+}
+
+/** Pick the question ids for a room based on its topic. */
+export function pickRoomQuestions(
+  topic: RoomTopic,
+  bookId: string,
+  partNumber: number
+): string[] {
+  if (topic === 'current') {
+    return QUIZ_QUESTIONS.filter(
+      (q) => q.book_id === bookId && q.part_number === partNumber
+    ).map((q) => q.id);
+  }
+  if (topic === 'book') {
+    const pool = QUIZ_QUESTIONS.filter((q) => q.book_id === bookId);
+    return shufflePick(pool, QUESTIONS_PER_PART).map((q) => q.id);
+  }
+  const testamentByBook = new Map(BIBLE_BOOKS.map((b) => [b.id, b.testament]));
+  const filtered = QUIZ_QUESTIONS.filter((q) => {
+    const testament = testamentByBook.get(q.book_id);
+    if (topic === 'old') return testament === 'old';
+    if (topic === 'new') return testament === 'new';
+    return true;
+  });
+  // Fall back to the whole bank when a topic has no questions yet.
+  const pool = filtered.length >= QUESTIONS_PER_PART ? filtered : QUIZ_QUESTIONS;
+  return shufflePick(pool, QUESTIONS_PER_PART).map((q) => q.id);
+}
 
 const BOT_ROSTER: { id: string; name: string; level: number; avatar: AvatarCustomization }[] = [
   {
@@ -123,6 +166,9 @@ export function createInitialMockRooms(): MultiplayerRoomRow[] {
       max_players: 6,
       players: [makeBotPlayer(0, true, true), makeBotPlayer(1, false, true)],
       created_at: new Date().toISOString(),
+      timer_seconds: 30,
+      topic: 'current',
+      question_ids: pickRoomQuestions('current', 'book_genesis', 1),
     },
     {
       id: 'room_sinai_duel',
@@ -137,6 +183,9 @@ export function createInitialMockRooms(): MultiplayerRoomRow[] {
       max_players: 4,
       players: [makeBotPlayer(2, true, true), makeBotPlayer(3, false, false)],
       created_at: new Date().toISOString(),
+      timer_seconds: 20,
+      topic: 'current',
+      question_ids: pickRoomQuestions('current', 'book_exodus', 3),
     },
     {
       id: 'room_ararat_fellowship',
@@ -155,6 +204,9 @@ export function createInitialMockRooms(): MultiplayerRoomRow[] {
         makeBotPlayer(5, false, true),
       ],
       created_at: new Date().toISOString(),
+      timer_seconds: 30,
+      topic: 'book',
+      question_ids: pickRoomQuestions('book', 'book_genesis', 2),
     },
     {
       id: 'room_nile_reeds',
@@ -173,6 +225,9 @@ export function createInitialMockRooms(): MultiplayerRoomRow[] {
         makeBotPlayer(3, false, true),
       ],
       created_at: new Date().toISOString(),
+      timer_seconds: 45,
+      topic: 'shuffle',
+      question_ids: pickRoomQuestions('shuffle', 'book_exodus', 1),
     },
   ];
 }
@@ -211,10 +266,13 @@ export function createLocalRoom(
     partNumber: number;
     maxPlayers: number;
     visibility: RoomVisibility;
+    timerSeconds?: number;
+    topic?: RoomTopic;
   }
 ): MultiplayerRoomRow {
   const code = generateRoomCode();
   const cleanName = opts.name.trim().slice(0, 42) || `${profile.display_name || 'Pilgrim'}’s Room`;
+  const topic: RoomTopic = opts.topic ?? 'current';
   return {
     id: `room_${Date.now()}`,
     room_code: code,
@@ -228,6 +286,9 @@ export function createLocalRoom(
     max_players: opts.maxPlayers,
     players: [makePlayerFromProfile(profile, true)],
     created_at: new Date().toISOString(),
+    timer_seconds: opts.timerSeconds ?? DEFAULT_ROOM_TIMER_SECONDS,
+    topic,
+    question_ids: pickRoomQuestions(topic, opts.bookId, opts.partNumber),
   };
 }
 

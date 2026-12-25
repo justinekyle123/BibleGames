@@ -117,6 +117,17 @@ export const TAGALOG: Record<string, string> = {
   'Visibility': 'Pagpapakita',
   'Cancel': 'Kanselahin',
   'Close create room dialog': 'Isara ang dialog ng paggawa ng silid',
+  "Time's Up": 'Tapos na ang Oras',
+  'Time per Question': 'Oras bawat Tanong',
+  'No Timer': 'Walang Timer',
+  'Topic': 'Paksa',
+  'Current Part': 'Kasalukuyang Bahagi',
+  'Whole Book': 'Buong Aklat',
+  'Old Testament': 'Lumang Tipan',
+  'New Testament': 'Bagong Tipan',
+  'Shuffle All': 'Ihalo Lahat',
+  'Coming Soon': 'Malapit Na',
+  'Auto next': 'Awtomatikong susunod',
 };
 
 export function translate(

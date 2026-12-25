@@ -318,6 +318,7 @@ export interface RankedLeaderboardEntry extends LeaderboardEntryRow {
 
 export type RoomVisibility = 'public' | 'private';
 export type RoomStatus = 'waiting' | 'in_progress' | 'finished';
+export type RoomTopic = 'current' | 'book' | 'old' | 'new' | 'shuffle';
 
 export interface MultiplayerPlayerRow {
   profile_id: string;
@@ -345,6 +346,12 @@ export interface MultiplayerRoomRow {
   max_players: number;
   players: MultiplayerPlayerRow[];
   created_at: string;
+  /** Seconds per question. 0 means no timer. */
+  timer_seconds?: number;
+  /** Question pool for the match. Defaults to 'current'. */
+  topic?: RoomTopic;
+  /** Fixed question order picked when the room was created. */
+  question_ids?: string[];
 }
 
 export interface CovenantDatabaseState {

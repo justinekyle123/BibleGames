@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import Image from 'next/image';
 import { AnimatePresence, motion } from 'motion/react';
 import {
@@ -21,6 +21,7 @@ import { LanguageToggle } from '@/features/i18n/components/LanguageToggle';
 import { useI18n } from '@/features/i18n/LanguageContext';
 import { getSceneForPart } from '@/features/ui/quizBackdrops';
 import { QuizPlayStage } from '@/features/ui/components/QuizPlayStage';
+import { localizeQuizQuestion } from '@/features/persistence/bibleQuizDataTl';
 import {
   COINS_PER_CORRECT_ANSWER,
   getRankTitle,
@@ -115,8 +116,12 @@ export function BibleQuizModal({
   onToggleSfx,
   onChangeTheme,
 }: BibleQuizModalProps) {
-  const { t } = useI18n();
-  const question: QuizQuestionRow | undefined = partQuestions[questionIndex];
+  const { t, language } = useI18n();
+  const rawQuestion: QuizQuestionRow | undefined = partQuestions[questionIndex];
+  const question = useMemo(
+    () => (rawQuestion ? localizeQuizQuestion(language, rawQuestion) : undefined),
+    [rawQuestion, language]
+  );
   const level = profile.player_level || 1;
   const xpNeeded = getXpForNextLevel(level);
   const xpRatio = Math.min(1, Math.max(0, (profile.current_xp || 0) / xpNeeded));
@@ -207,7 +212,7 @@ export function BibleQuizModal({
         : t('Next Question');
 
   return (
-    <div className="fixed inset-0 z-20 flex flex-col justify-between overflow-hidden bg-[#18120c] p-4 md:p-6">
+    <div className="fixed inset-0 z-20 flex flex-col overflow-hidden bg-[#18120c] px-2.5 py-2.5 sm:px-4 sm:py-4 md:p-6">
       {/* Full-viewport Realistic 3D Book Backdrop (5 scenes, 1 per part of 10 questions) */}
       <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#16100b]">
         <AnimatePresence mode="wait">
@@ -241,7 +246,7 @@ export function BibleQuizModal({
       </div>
 
       {/* Minimal Top HUD with Customized Avatar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 sm:gap-3">
         <div className="pointer-events-auto flex items-center gap-2.5 rounded-md border border-[#d4a24c]/45 bg-[#1a140f]/86 px-2.5 py-1.5">
           <button
             type="button"
@@ -265,7 +270,7 @@ export function BibleQuizModal({
                 {profile.display_name || t('Pilgrim')} · {book.title}
               </span>
               <div className="mt-0.5 flex items-center gap-2">
-                <div className="h-1.5 w-20 overflow-hidden rounded-full bg-[#3a2d21]">
+                <div className="h-1.5 w-14 overflow-hidden rounded-full bg-[#3a2d21] sm:w-20">
                   <div
                     className="h-full origin-left bg-[#d4a24c] transition-transform duration-300"
                     style={{ transform: `scaleX(${xpRatio})` }}
@@ -344,13 +349,13 @@ export function BibleQuizModal({
       </div>
 
       {/* Centered Quiz Stage matching requested layout in Covenant warm parchment/cedar/gold theme */}
-      <div className="relative mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center py-2">
+      <div className="parchment-scroll relative mx-auto flex min-h-0 w-full max-w-4xl flex-1 flex-col items-center justify-start overflow-y-auto py-2">
         {outOfLives ? (
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.28 }}
-            className="pointer-events-auto w-full max-w-xl rounded-2xl border-[3px] border-[#6e231a] bg-[#f7f0e0]/96 p-6 text-center text-[#241911] shadow-[0_7px_0_0_#a64438,0_10px_0_0_#3a2614,0_20px_38px_rgba(0,0,0,0.45)]"
+            className="pointer-events-auto my-auto w-full max-w-xl rounded-2xl border-[3px] border-[#6e231a] bg-[#f7f0e0]/96 p-4 text-center text-[#241911] shadow-[0_7px_0_0_#a64438,0_10px_0_0_#3a2614,0_20px_38px_rgba(0,0,0,0.45)] sm:p-6"
           >
             <div className="mb-2 flex items-center justify-center gap-2">
               {Array.from({ length: maxLives }).map((_, idx) => (
@@ -415,7 +420,7 @@ export function BibleQuizModal({
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.28 }}
-            className="pointer-events-auto w-full max-w-xl rounded-2xl border-[3px] border-[#3a2614] bg-[#f7f0e0]/96 p-6 text-center text-[#241911] shadow-[0_7px_0_0_#a87c39,0_10px_0_0_#3a2614,0_20px_38px_rgba(0,0,0,0.45)]"
+            className="pointer-events-auto my-auto w-full max-w-xl rounded-2xl border-[3px] border-[#3a2614] bg-[#f7f0e0]/96 p-4 text-center text-[#241911] shadow-[0_7px_0_0_#a87c39,0_10px_0_0_#3a2614,0_20px_38px_rgba(0,0,0,0.45)] sm:p-6"
           >
             <p className="font-display text-xs font-semibold tracking-widest text-[#7d5522]">
               {completionSummary.completedBook
@@ -631,7 +636,7 @@ export function BibleQuizModal({
           onClick={onOpenCustomizer}
           title={t('Customize character')}
           aria-label={t('Customize character avatar')}
-          className="pointer-events-auto fixed bottom-3 left-3 z-30 flex flex-col items-center gap-1 transition-transform hover:scale-105 md:bottom-5 md:left-6"
+          className="pointer-events-auto fixed bottom-2 left-2 z-30 hidden flex-col items-center gap-1 transition-transform hover:scale-105 md:bottom-5 md:left-6 md:flex"
         >
           <div className="h-14 w-14 overflow-hidden rounded-full border-[3px] border-[#d4a24c] bg-[#241911] shadow-[0_4px_0_0_#6b4a1b,0_10px_22px_rgba(0,0,0,0.45)] sm:h-16 sm:w-16 md:h-24 md:w-24">
             <CharacterAvatar

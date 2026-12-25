@@ -71,7 +71,7 @@ export function TitleScreen({
   onChangeTheme,
 }: TitleScreenProps) {
   return (
-    <div className="pointer-events-none fixed inset-0 z-10 flex flex-col justify-between p-6 md:p-12">
+    <div className="parchment-scroll pointer-events-auto fixed inset-0 z-10 flex flex-col justify-between gap-4 overflow-y-auto p-4 md:p-12">
       {/* Subtle warm edge gradient scrim for crisp WCAG AA contrast over sunlit 3D world */}
       <div
         className="pointer-events-none fixed inset-0 -z-10"
@@ -207,7 +207,7 @@ export function TitleScreen({
       >
         <svg
           viewBox="0 0 420 116"
-          className="mb-3 w-full max-w-[390px] drop-shadow-sm"
+          className="mb-2 w-full max-w-[220px] drop-shadow-sm sm:mb-3 sm:max-w-[300px] md:max-w-[390px]"
           role="img"
           aria-label="Covenant: Bible Quiz Journey"
         >
@@ -239,15 +239,15 @@ export function TitleScreen({
           </text>
         </svg>
 
-        <p className="mb-7 max-w-md text-[15px] leading-relaxed text-[#efe4ce]/92">
+        <p className="mb-4 max-w-md text-xs leading-relaxed text-[#efe4ce]/92 sm:mb-6 sm:text-sm md:mb-7 md:text-[15px]">
           Explore the full Bible map from Genesis to Revelation. Begin with Genesis and Exodus—50 questions across 5 scenic parts, 3 lives per part, level ups, and coin hints.
         </p>
 
-        <div className="pointer-events-auto flex flex-wrap items-center gap-3">
+        <div className="pointer-events-auto flex flex-wrap items-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={onStartJourney}
-            className="flex min-h-[46px] items-center gap-2.5 whitespace-nowrap rounded-md border border-[#e3b963] bg-[#d4a24c] px-6 py-2.5 font-display text-sm font-semibold tracking-wider text-[#1a140f] transition-colors hover:bg-[#e1b561] focus-visible:outline-2 focus-visible:outline-[#f5ecd9]"
+            className="flex min-h-[42px] items-center gap-2 whitespace-nowrap rounded-md border border-[#e3b963] bg-[#d4a24c] px-4 py-2 font-display text-xs font-semibold tracking-wider text-[#1a140f] transition-colors hover:bg-[#e1b561] focus-visible:outline-2 focus-visible:outline-[#f5ecd9] sm:min-h-[46px] sm:gap-2.5 sm:px-6 sm:py-2.5 sm:text-sm"
           >
             <Play className="h-4 w-4 fill-current" />
             <span>Start Bible Quiz</span>
@@ -256,7 +256,7 @@ export function TitleScreen({
           <button
             type="button"
             onClick={onOpenModes}
-            className="flex min-h-[46px] items-center gap-2 whitespace-nowrap rounded-md border border-[#d4a24c]/45 bg-[#1c1510]/85 px-5 py-2.5 font-display text-sm font-medium tracking-wide text-[#f5ecd9] transition-colors hover:border-[#d4a24c] hover:text-[#e8c373] focus-visible:outline-2 focus-visible:outline-[#d4a24c]"
+            className="flex min-h-[42px] items-center gap-2 whitespace-nowrap rounded-md border border-[#d4a24c]/45 bg-[#1c1510]/85 px-4 py-2 font-display text-xs font-medium tracking-wide text-[#f5ecd9] transition-colors hover:border-[#d4a24c] hover:text-[#e8c373] focus-visible:outline-2 focus-visible:outline-[#d4a24c] sm:min-h-[46px] sm:px-5 sm:py-2.5 sm:text-sm"
           >
             <Compass className="h-4 w-4" />
             <span>Adventure Modes</span>
@@ -265,7 +265,7 @@ export function TitleScreen({
           <button
             type="button"
             onClick={onOpenRelics}
-            className="flex min-h-[46px] items-center gap-2 whitespace-nowrap rounded-md border border-[#f5ecd9]/25 bg-[#1c1510]/70 px-4 py-2.5 font-display text-sm font-medium tracking-wide text-[#e8dcc2] transition-colors hover:border-[#d4a24c]/60 hover:text-[#f5ecd9] focus-visible:outline-2 focus-visible:outline-[#d4a24c]"
+            className="flex min-h-[42px] items-center gap-2 whitespace-nowrap rounded-md border border-[#f5ecd9]/25 bg-[#1c1510]/70 px-3.5 py-2 font-display text-xs font-medium tracking-wide text-[#e8dcc2] transition-colors hover:border-[#d4a24c]/60 hover:text-[#f5ecd9] focus-visible:outline-2 focus-visible:outline-[#d4a24c] sm:min-h-[46px] sm:px-4 sm:py-2.5 sm:text-sm"
           >
             <BookOpen className="h-4 w-4" />
             <span>Relics</span>
@@ -274,7 +274,7 @@ export function TitleScreen({
       </motion.div>
 
       {/* Single flat control-hint line */}
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-body text-[#eadbc0]/82">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-body text-[#eadbc0]/82 sm:text-xs">
         <span>1–4 or Click Answer</span>
         <span aria-hidden="true">·</span>
         <span>Enter Next Question</span>

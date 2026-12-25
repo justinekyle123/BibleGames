@@ -50,10 +50,10 @@ export function QuizPlayStage({
   const { t } = useI18n();
 
   return (
-    <div className="flex w-full max-w-3xl flex-col items-center">
+    <div className="my-auto flex w-full max-w-3xl flex-col items-center">
       {/* Top Raised Progress Dots Tab overlapping the question card */}
       <div
-        className="relative z-10 -mb-4 flex items-center gap-1.5 rounded-xl border-[3px] border-[#3a2614] bg-[#8f6127] px-3.5 py-2 shadow-[0_3px_0_0_#3a2614] sm:gap-2 sm:px-5"
+        className="relative z-10 -mb-3 flex items-center gap-1 rounded-xl border-[3px] border-[#3a2614] bg-[#8f6127] px-2.5 py-1.5 shadow-[0_3px_0_0_#3a2614] sm:-mb-4 sm:gap-2 sm:px-5 sm:py-2"
         aria-label={
           dotsLabel ??
           t('Question {n} of {m}', {
@@ -86,7 +86,7 @@ export function QuizPlayStage({
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.2 }}
-        className="pointer-events-auto relative w-full rounded-2xl border-[3px] border-[#3a2614] bg-[#f7f0e0]/96 px-5 pb-5 pt-7 text-[#241911] shadow-[0_6px_0_0_#a87c39,0_9px_0_0_#3a2614,0_18px_36px_rgba(0,0,0,0.45)] sm:px-8 sm:pb-6 sm:pt-8"
+        className="pointer-events-auto relative w-full rounded-2xl border-[3px] border-[#3a2614] bg-[#f7f0e0]/96 px-3.5 pb-3.5 pt-6 text-[#241911] shadow-[0_6px_0_0_#a87c39,0_9px_0_0_#3a2614,0_18px_36px_rgba(0,0,0,0.45)] sm:px-8 sm:pb-6 sm:pt-8"
       >
         {/* Compact top metadata row */}
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
@@ -97,8 +97,8 @@ export function QuizPlayStage({
         </div>
 
         {/* Centered Prompt Text */}
-        <div className="flex min-h-[72px] flex-col items-center justify-center sm:min-h-[92px]">
-          <h2 className="max-w-2xl text-center font-body text-base font-bold leading-snug text-[#22170f] sm:text-xl md:text-[22px]">
+        <div className="flex min-h-[48px] flex-col items-center justify-center sm:min-h-[92px]">
+          <h2 className="max-w-2xl text-center font-body text-sm font-bold leading-snug text-[#22170f] sm:text-xl md:text-[22px]">
             {question.prompt_text}
           </h2>
         </div>
@@ -107,7 +107,7 @@ export function QuizPlayStage({
       </motion.div>
 
       {/* 2×2 Chunky Tactile Rounded Choice Buttons below the Question Card */}
-      <div className="pointer-events-auto mt-6 grid w-full max-w-2xl grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-3.5">
+      <div className="pointer-events-auto mt-4 grid w-full max-w-2xl grid-cols-1 gap-2 sm:mt-6 sm:grid-cols-2 sm:gap-3.5">
         {question.choices.map((choice, idx) => {
           const picked = selectedChoice === idx;
           const correct = idx === question.correct_choice_index;
@@ -141,7 +141,7 @@ export function QuizPlayStage({
               type="button"
               disabled={selectedChoice !== null || eliminated}
               onClick={() => onSelectChoice(idx)}
-              className={`flex min-h-[54px] items-center justify-between gap-2 rounded-2xl border-[2.5px] px-4 py-2.5 text-left font-body text-sm font-semibold transition-all duration-150 sm:min-h-[60px] sm:px-5 sm:text-[15px] ${
+              className={`flex min-h-[44px] items-center justify-between gap-2 rounded-2xl border-[2.5px] px-3 py-2 text-left font-body text-[13px] font-semibold transition-all duration-150 sm:min-h-[60px] sm:px-5 sm:text-[15px] ${
                 selectedChoice === null && !eliminated
                   ? 'active:translate-y-[2px] active:shadow-[0_2px_0_0_#5c3e18]'
                   : ''
@@ -170,7 +170,7 @@ export function QuizPlayStage({
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.18 }}
-          className="pointer-events-auto mt-4 flex w-full max-w-2xl flex-col justify-between gap-2.5 rounded-xl border-2 border-[#3a2614] bg-[#f7f0e0]/95 px-4 py-2.5 text-[#241911] shadow-[0_4px_0_0_#8c6125,0_10px_22px_rgba(0,0,0,0.35)] sm:flex-row sm:items-center"
+          className="pointer-events-auto mt-3 flex w-full max-w-2xl flex-col justify-between gap-2 rounded-xl border-2 border-[#3a2614] bg-[#f7f0e0]/95 px-3 py-2 text-[#241911] shadow-[0_4px_0_0_#8c6125,0_10px_22px_rgba(0,0,0,0.35)] sm:mt-4 sm:flex-row sm:items-center sm:gap-2.5 sm:px-4 sm:py-2.5"
         >
           <div className="flex-1 text-xs leading-relaxed text-[#3a2a1b]">{explanation}</div>
 
