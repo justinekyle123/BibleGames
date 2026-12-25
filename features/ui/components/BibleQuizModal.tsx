@@ -346,16 +346,18 @@ export function BibleQuizModal({
 
           <LanguageToggle />
 
-          <AudioControlsMenu
-            muted={muted}
-            musicEnabled={musicEnabled}
-            sfxEnabled={sfxEnabled}
-            ambientTheme={ambientTheme}
-            onToggleMute={onToggleMute}
-            onToggleMusic={onToggleMusic}
-            onToggleSfx={onToggleSfx}
-            onChangeTheme={onChangeTheme}
-          />
+          <div className="hidden md:block">
+            <AudioControlsMenu
+              muted={muted}
+              musicEnabled={musicEnabled}
+              sfxEnabled={sfxEnabled}
+              ambientTheme={ambientTheme}
+              onToggleMute={onToggleMute}
+              onToggleMusic={onToggleMusic}
+              onToggleSfx={onToggleSfx}
+              onChangeTheme={onChangeTheme}
+            />
+          </div>
         </div>
       </div>
 
@@ -635,6 +637,11 @@ export function BibleQuizModal({
                   {justLeveledUp && (
                     <span className="ml-1.5 font-display font-semibold text-[#3f6833]">
                       {t('Level Up to Lv.{level}!', { level })}
+                    </span>
+                  )}
+                  {lives > 0 && (
+                    <span className="ml-1.5 text-[10px] text-[#7a684e]">
+                      · {t('Auto next')}
                     </span>
                   )}
                 </>

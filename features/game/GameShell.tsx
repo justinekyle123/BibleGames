@@ -603,6 +603,22 @@ export function GameShell() {
     setEliminatedIndices([]);
   }, [activeBook, activePartQuestions.length, activePartNumber, quizIndex, quizLives, db, quizCorrect, quizScore, applyAchievements, sound]);
 
+  const handleNextQuestionRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    handleNextQuestionRef.current = handleNextQuestion;
+  });
+
+  // Auto-advance to the next question after the answer is revealed in the single quiz.
+  useEffect(() => {
+    if (screen !== 'quiz' || !activeBook) return;
+    if (selectedChoice === null || quizOutOfLives || quizCompletion) return;
+    if (quizLives <= 0) return;
+    const id = window.setTimeout(() => {
+      handleNextQuestionRef.current();
+    }, 3200);
+    return () => window.clearTimeout(id);
+  }, [screen, activeBook, selectedChoice, quizOutOfLives, quizCompletion, quizLives, quizIndex]);
+
   const handleStartNextPart = useCallback(() => {
     if (!activeBook) return;
     startBibleBookPart(activeBook, activePartNumber + 1);
