@@ -1085,7 +1085,7 @@ export function recordQuizAnswer(
   const prevStreak = db.profile.current_streak || 0;
   const nextStreak = isCorrect ? prevStreak + 1 : 0;
   const streakBonus = isCorrect ? Math.min(30, (nextStreak - 1) * 5) : 0;
-  const xpAwarded = isCorrect ? baseXp + streakBonus : 10;
+  const xpAwarded = isCorrect ? baseXp + streakBonus : 0;
   const coinsAwarded = isCorrect ? COINS_PER_CORRECT_ANSWER : 0;
 
   const { nextProfile, leveledUp } = applyXpToProfile(

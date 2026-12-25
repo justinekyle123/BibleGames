@@ -247,7 +247,7 @@ export function BibleQuizModal({
 
       {/* Minimal Top HUD with Customized Avatar */}
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 sm:gap-3">
-        <div className="pointer-events-auto flex items-center gap-2.5 rounded-md border border-[#d4a24c]/45 bg-[#1a140f]/86 px-2.5 py-1.5">
+        <div className="pointer-events-auto hidden items-center gap-2.5 rounded-md border border-[#d4a24c]/45 bg-[#1a140f]/86 px-2.5 py-1.5 md:flex">
           <button
             type="button"
             onClick={onExitToJourney}
@@ -284,7 +284,18 @@ export function BibleQuizModal({
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          {/* Back to Journey (mobile: shown beside lives) */}
+          <button
+            type="button"
+            onClick={onExitToJourney}
+            aria-label={t('Back to Bible Journey')}
+            title={t('Back to Bible Journey')}
+            className="flex h-10 w-10 items-center justify-center rounded-md border border-[#d4a24c]/45 bg-[#1a140f]/86 text-[#e8d9bc] transition-colors hover:bg-[#2c2117] hover:text-[#d4a24c] md:hidden"
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </button>
+
           {/* Lives Hearts Display */}
           <div
             className="flex h-10 items-center gap-1 rounded-md border border-[#d4a24c]/40 bg-[#1a140f]/86 px-3"
@@ -600,10 +611,12 @@ export function BibleQuizModal({
                 <>
                   <span className="font-display font-bold text-[#7a521f]">
                     {isCorrect ? t('Correct') : t('Learn')}
-                    {lastXpEarned !== null ? ` (+${lastXpEarned} XP` : ''}
-                    {lastXpEarned !== null && lastCoinsEarned && lastCoinsEarned > 0
+                    {lastXpEarned !== null && lastXpEarned > 0
+                      ? ` (+${lastXpEarned} XP`
+                      : ''}
+                    {lastXpEarned !== null && lastXpEarned > 0 && lastCoinsEarned && lastCoinsEarned > 0
                       ? ` · +${lastCoinsEarned} ${t('Coins')})`
-                      : lastXpEarned !== null
+                      : lastXpEarned !== null && lastXpEarned > 0
                         ? ')'
                         : ''}
                     :{' '}

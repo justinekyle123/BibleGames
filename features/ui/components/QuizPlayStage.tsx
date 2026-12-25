@@ -170,9 +170,9 @@ export function QuizPlayStage({
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.18 }}
-          className="pointer-events-auto mt-3 flex w-full max-w-2xl flex-col justify-between gap-2 rounded-xl border-2 border-[#3a2614] bg-[#f7f0e0]/95 px-3 py-2 text-[#241911] shadow-[0_4px_0_0_#8c6125,0_10px_22px_rgba(0,0,0,0.35)] lg:mt-4 lg:flex-row lg:items-center lg:gap-2.5 lg:px-4 lg:py-2.5"
+          className="pointer-events-auto mt-3 flex w-full max-w-2xl flex-col items-center justify-center gap-2 rounded-xl border-2 border-[#3a2614] bg-[#f7f0e0]/95 px-3 py-2.5 text-center text-[#241911] shadow-[0_4px_0_0_#8c6125,0_10px_22px_rgba(0,0,0,0.35)] lg:mt-4 lg:px-4 lg:py-3"
         >
-          <div className="flex-1 text-xs leading-relaxed text-[#3a2a1b]">{explanation}</div>
+          <div className="w-full text-xs leading-relaxed text-[#3a2a1b]">{explanation}</div>
 
           <button
             type="button"
