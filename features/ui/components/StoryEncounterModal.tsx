@@ -42,7 +42,7 @@ export function StoryEncounterModal({ question, onResolve }: StoryEncounterModal
         initial={{ opacity: 0, scale: 0.96, y: 10 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.2 }}
-        className="w-full max-w-xl rounded-lg border-2 border-[#a87c39] bg-[#f7f0e0] p-6 text-[#241911] shadow-2xl md:p-7"
+        className="parchment-scroll max-h-full w-full max-w-xl overflow-y-auto rounded-lg border-2 border-[#a87c39] bg-[#f7f0e0] p-6 text-[#241911] shadow-2xl md:p-7"
       >
         <div className="mb-3 flex items-center justify-between border-b border-[#b99357]/40 pb-3">
           <div className="flex items-center gap-2 text-xs font-display font-semibold tracking-wider text-[#7d5522]">

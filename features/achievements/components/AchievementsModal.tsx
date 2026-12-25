@@ -77,7 +77,7 @@ export function AchievementsModal({ db, onClose }: AchievementsModalProps) {
         initial={{ opacity: 0, scale: 0.96, y: 12 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-        className="flex max-h-[88vh] w-full max-w-3xl flex-col rounded-lg border-2 border-[#a87c39] bg-[#f7f0e0] text-[#241911] shadow-2xl"
+        className="flex max-h-[min(88vh,100%)] w-full max-w-3xl flex-col rounded-lg border-2 border-[#a87c39] bg-[#f7f0e0] text-[#241911] shadow-2xl"
       >
         {/* Header */}
         <div className="flex items-start justify-between gap-4 border-b border-[#b99357]/40 p-5 md:px-6">

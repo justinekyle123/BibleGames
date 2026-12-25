@@ -17,7 +17,7 @@ export function PauseModal({ levelTitle, onResume, onRestart, onModes }: PauseMo
         initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.18 }}
-        className="flex w-full max-w-sm flex-col gap-5 rounded-lg border-2 border-[#a87c39] bg-[#f7f0e0] p-6 text-center text-[#241911] shadow-2xl"
+        className="parchment-scroll flex max-h-full w-full max-w-sm flex-col gap-5 overflow-y-auto rounded-lg border-2 border-[#a87c39] bg-[#f7f0e0] p-6 text-center text-[#241911] shadow-2xl"
       >
         <div>
           <p className="font-display text-xs font-semibold tracking-widest text-[#7d5522]">

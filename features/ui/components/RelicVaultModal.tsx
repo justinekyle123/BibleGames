@@ -40,7 +40,7 @@ export function RelicVaultModal({
         initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.2 }}
-        className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-lg border-2 border-[#a87c39] bg-[#f7f0e0] text-[#241911] shadow-2xl"
+        className="flex max-h-[min(88vh,100%)] w-full max-w-2xl flex-col overflow-hidden rounded-lg border-2 border-[#a87c39] bg-[#f7f0e0] text-[#241911] shadow-2xl"
       >
         <div className="flex items-center justify-between border-b border-[#b99357]/45 px-6 py-4">
           <div>

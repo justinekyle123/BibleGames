@@ -949,7 +949,7 @@ export function MultiplayerScreen({
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96 }}
               transition={{ duration: 0.18 }}
-              className="parchment-scroll my-auto max-h-[94dvh] w-full max-w-md overflow-y-auto rounded-lg border-2 border-[#a87c39] bg-[#f7f0e0] p-3.5 text-[#241911] shadow-2xl sm:p-5"
+              className="parchment-scroll my-auto max-h-full w-full max-w-md overflow-y-auto rounded-lg border-2 border-[#a87c39] bg-[#f7f0e0] p-3.5 text-[#241911] shadow-2xl sm:p-5"
             >
               <div className="flex items-center justify-between border-b border-[#b99357]/40 pb-3">
                 <h2

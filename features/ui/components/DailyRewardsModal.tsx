@@ -43,7 +43,7 @@ export function DailyRewardsModal({
         initial={{ opacity: 0, scale: 0.96, y: 12 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-        className="w-full max-w-2xl rounded-lg border-2 border-[#a87c39] bg-[#f7f0e0] p-5 text-[#241911] shadow-2xl md:p-6"
+        className="parchment-scroll max-h-full w-full max-w-2xl overflow-y-auto rounded-lg border-2 border-[#a87c39] bg-[#f7f0e0] p-5 text-[#241911] shadow-2xl md:p-6"
       >
         <div className="flex items-start justify-between gap-4 border-b border-[#b99357]/40 pb-4">
           <div className="flex items-center gap-3">

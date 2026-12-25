@@ -78,7 +78,7 @@ export function CharacterCustomizerModal({
         initial={{ opacity: 0, scale: 0.96, y: 12 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-        className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-lg border-2 border-[#a87c39] bg-[#f7f0e0] text-[#241911] shadow-2xl"
+        className="flex max-h-[min(92vh,100%)] w-full max-w-4xl flex-col overflow-hidden rounded-lg border-2 border-[#a87c39] bg-[#f7f0e0] text-[#241911] shadow-2xl"
       >
         {/* Header */}
         <div className="flex items-center justify-between gap-4 border-b border-[#b99357]/40 px-5 py-4">

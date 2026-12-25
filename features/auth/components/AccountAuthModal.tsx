@@ -134,7 +134,7 @@ export function AccountAuthModal({
         initial={{ opacity: 0, scale: 0.96, y: 12 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.2 }}
-        className="relative flex max-h-[92vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border-[3px] border-[#3a2614] bg-[#f7f0e0] text-[#241911] shadow-[0_6px_0_0_#a87c39,0_9px_0_0_#3a2614,0_24px_48px_rgba(0,0,0,0.5)]"
+        className="relative flex max-h-[min(92vh,100%)] w-full max-w-md flex-col overflow-hidden rounded-2xl border-[3px] border-[#3a2614] bg-[#f7f0e0] text-[#241911] shadow-[0_6px_0_0_#a87c39,0_9px_0_0_#3a2614,0_24px_48px_rgba(0,0,0,0.5)]"
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[#b99357]/45 bg-[#efe2c4] px-5 py-3.5">

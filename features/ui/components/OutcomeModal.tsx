@@ -41,7 +41,7 @@ export function OutcomeModal({
         initial={{ opacity: 0, scale: 0.95, y: 10 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.24 }}
-        className="w-full max-w-md rounded-lg border-2 border-[#a87c39] bg-[#f7f0e0] p-6 text-center text-[#241911] shadow-2xl md:p-7"
+        className="parchment-scroll max-h-full w-full max-w-md overflow-y-auto rounded-lg border-2 border-[#a87c39] bg-[#f7f0e0] p-6 text-center text-[#241911] shadow-2xl md:p-7"
       >
         <p className="font-display text-xs font-semibold tracking-widest text-[#7d5522]">
           {won ? 'Chapter Fulfilled' : 'Journey Interrupted'}
